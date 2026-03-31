@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Discover Stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:#1a0533;color:#fff;overflow:hidden;letter-spacing:0.01em}
+input,button{font-family:inherit}
+::-webkit-scrollbar{display:none}
+*{scrollbar-width:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes floatUp{
+  from{transform:translateY(100vh) rotate(0deg);opacity:0}
+  10%{opacity:1} 90%{opacity:1}
+  to{transform:translateY(-100px) rotate(360deg);opacity:0}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useContext, createContext, useRef } = React;
+
+const LOGO = "data:image/png;base64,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";
+
+/* API */
+const api = {
+  req: async (path, opts={}) => {
+    const token = localStorage.getItem('ds_token');
+    const res = await fetch('http://localhost:8000' + path, {
+      ...opts,
+      headers: {'Content-Type':'application/json', ...(token?{Authorization:'Bearer '+token}:{}), ...opts.headers}
+    });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || 'Something went wrong');
+    return d;
+  },
+  register: (b) => api.req('/api/register', {method:'POST', body:JSON.stringify(b)}),
+  login:    (b) => api.req('/api/login',    {method:'POST', body:JSON.stringify(b)}),
+  getUser:  (id)=> api.req(`/api/users/${id}`),
+  update:   (id,b)=>api.req(`/api/users/${id}`,{method:'PATCH', body:JSON.stringify(b)}),
+  delete:   (id)=> api.req(`/api/users/${id}`, {method:'DELETE'}),
+};
+
+/* Auth Context */
+const AuthCtx = createContext(null);
+function AuthProvider({children}) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const t = localStorage.getItem('ds_token');
+    const id = localStorage.getItem('ds_uid');
+    if (!t || !id) { setLoading(false); return; }
+    api.getUser(id).then(d => setUser(d.user)).catch(() => {
+      localStorage.removeItem('ds_token');
+      localStorage.removeItem('ds_uid');
+    }).finally(() => setLoading(false));
+  }, []);
+  const register = useCallback(async (b) => { const d = await api.register(b); localStorage.setItem('ds_token', d.token); localStorage.setItem('ds_uid', d.user.id); setUser(d.user); return d.user; }, []);
+  const login    = useCallback(async (b) => { const d = await api.login(b);    localStorage.setItem('ds_token', d.token); localStorage.setItem('ds_uid', d.user.id); setUser(d.user); return d.user; }, []);
+  const update   = useCallback(async (b) => { const d = await api.update(user.id, b); setUser(d.user); return d.user; }, [user]);
+  const logout   = useCallback(() => { localStorage.removeItem('ds_token'); localStorage.removeItem('ds_uid'); setUser(null); }, []);
+  const del      = useCallback(async () => { await api.delete(user.id); localStorage.removeItem('ds_token'); localStorage.removeItem('ds_uid'); setUser(null); }, [user]);
+  return <AuthCtx.Provider value={{user, loading, register, login, update, logout, del}}>{children}</AuthCtx.Provider>;
+}
+const useAuth = () => useContext(AuthCtx);
+
+/* Simple Router */
+const RouterCtx = createContext(null);
+function Router({children}) {
+  const [page, setPage] = useState('welcome');
+  const [params, setParams] = useState({});
+  const go = useCallback((p, ps={}) => { setPage(p); setParams(ps); }, []);
+  return <RouterCtx.Provider value={{page, params, go}}>{children}</RouterCtx.Provider>;
+}
+const useRouter = () => useContext(RouterCtx);
+
+/* Shared UI */
+function BtnPrimary({children, onClick, disabled, loading, style={}}) {
+  return (
+    <button onClick={onClick} disabled={disabled||loading} style={{
+      width:'100%', height:54, background:'#fff', color:'#6c2bd9', border:'none', borderRadius:15,
+      fontFamily:"'Plus Jakarta Sans',sans-serif", fontSize:15, fontWeight:700, cursor:disabled?'default':'pointer',
+      display:'flex', alignItems:'center', justifyContent:'center', gap:8,
+      opacity:disabled?0.4:1, flexShrink:0, transition:'transform 0.15s',
+      ...style
+    }}>
+      {loading
+        ? <div style={{width:18,height:18,border:'2px solid rgba(108,43,217,0.25)',borderTopColor:'#6c2bd9',borderRadius:'50%',animation:'spin 0.7s linear infinite'}}/>
+        : children}
+    </button>
+  );
+}
+function BtnOutline({children, onClick}) {
+  return (
+    <button onClick={onClick} style={{
+      width:'100%', height:54, background:'rgba(255,255,255,0.08)', color:'#fff',
+      border:'1px solid rgba(255,255,255,0.15)', borderRadius:15,
+      fontFamily:"'Plus Jakarta Sans',sans-serif", fontSize:15, fontWeight:600, cursor:'pointer',
+      display:'flex', alignItems:'center', justifyContent:'center', gap:8, flexShrink:0,
+    }}>{children}</button>
+  );
+}
+function FInput({label, error, ...props}) {
+  const [foc, setFoc] = useState(false);
+  return (
+    <div style={{marginBottom:14, flexShrink:0}}>
+      {label && <label style={{display:'block',fontSize:12,fontWeight:500,color:'rgba(255,255,255,0.65)',marginBottom:7,letterSpacing:'0.5px',textTransform:'uppercase'}}>{label}</label>}
+      <input {...props}
+        onFocus={e=>{setFoc(true);props.onFocus&&props.onFocus(e);}}
+        onBlur={e=>{setFoc(false);props.onBlur&&props.onBlur(e);}}
+        style={{width:'100%',height:50,background:foc?'rgba(168,85,247,0.1)':'rgba(255,255,255,0.1)',
+          border:`1px solid ${error?'#f87171':foc?'#a855f7':'rgba(255,255,255,0.22)'}`,
+          borderRadius:12,color:'#fff',fontSize:15,padding:'0 14px',outline:'none'}}/>
+      {error && <p style={{fontSize:12,color:'#f87171',marginTop:5}}>{error}</p>}
+    </div>
+  );
+}
+function ErrBanner({msg}) {
+  if (!msg) return null;
+  return <div style={{background:'rgba(248,113,113,0.15)',border:'1px solid rgba(248,113,113,0.4)',borderRadius:12,padding:'11px 14px',fontSize:13,color:'#fca5a5',marginBottom:14,flexShrink:0}}>{msg}</div>;
+}
+function BackBtn({onClick}) {
+  return (
+    <button onClick={onClick} style={{background:'none',border:'none',color:'rgba(255,255,255,0.65)',cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontSize:14,padding:0,marginBottom:22,flexShrink:0}}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back
+    </button>
+  );
+}
+function Dots({step}) {
+  return (
+    <div style={{display:'flex',gap:8,marginBottom:30,flexShrink:0}}>
+      {[0,1,2].map(i=>(
+        <div key={i} style={{height:4,borderRadius:2,transition:'all 0.3s',
+          background:i<step?'rgba(255,255,255,0.45)':i===step?'#fff':'rgba(255,255,255,0.15)',width:i===step?38:22}}/>
+      ))}
+    </div>
+  );
+}
+function Arrow() {
+  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>;
+}
+function Particles() {
+  const items = useRef(Array.from({length:12},(_,i)=>({id:i,size:Math.random()*4+2,left:Math.random()*100,dur:Math.random()*8+6,delay:Math.random()*-12,op:Math.random()*0.35+0.1}))).current;
+  return (
+    <div style={{position:'absolute',inset:0,pointerEvents:'none',overflow:'hidden'}}>
+      {items.map(p=>(
+        <div key={p.id} style={{position:'absolute',width:p.size,height:p.size,borderRadius:'50%',background:'rgba(168,85,247,0.4)',left:`${p.left}%`,bottom:0,opacity:p.op,animation:`floatUp ${p.dur}s ${p.delay}s linear infinite`}}/>
+      ))}
+    </div>
+  );
+}
+function Screen({children, style={}}) {
+  return (
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',padding:'52px 26px 32px',overflowY:'auto',animation:'fadeIn 0.3s ease',...style}}>
+      {children}
+    </div>
+  );
+}
+
+/* WELCOME */
+function Welcome() {
+  const {go} = useRouter();
+  const {user, loading} = useAuth();
+  useEffect(()=>{ if (!loading && user) go('dashboard'); },[user,loading]);
+  return (
+    <Screen style={{alignItems:'center',justifyContent:'center',textAlign:'center'}}>
+      <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+        <div style={{width:112,height:112,borderRadius:28,background:'#0d0220',border:'1px solid rgba(168,85,247,0.35)',overflow:'hidden',marginBottom:28,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 0 36px rgba(168,85,247,0.2)'}}>
+          <img src={LOGO} alt="Discover Stage" style={{width:100,height:100,objectFit:'contain'}}/>
+        </div>
+        <h1 style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:34,fontWeight:800,lineHeight:1.1,marginBottom:14,letterSpacing:'-0.5px'}}>
+          Welcome to <span style={{background:'linear-gradient(135deg,#c084fc,#fff)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text'}}>Discover Stage</span>
+        </h1>
+        <p style={{fontSize:16,color:'rgba(255,255,255,0.7)',lineHeight:1.65,maxWidth:270,margin:'0 auto 52px'}}>
+          Discover local artists and upcoming music events in your area
+        </p>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:11,width:'100%',flexShrink:0}}>
+        <BtnPrimary onClick={()=>go('auth',{tab:'signup'})}>Get Started <Arrow/></BtnPrimary>
+        <BtnOutline onClick={()=>go('auth',{tab:'signin'})}>Sign In</BtnOutline>
+      </div>
+    </Screen>
+  );
+}
+
+/* AUTH */
+function Auth() {
+  const {go, params} = useRouter();
+  const [tab, setTab] = useState(params.tab||'signup');
+  return (
+    <Screen>
+      <BackBtn onClick={()=>go('welcome')}/>
+      <h2 style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:28,fontWeight:800,marginBottom:8,letterSpacing:'-0.3px',color:'#fff'}}>{tab==='signup'?'Create Account':'Welcome Back'}</h2>
+      <p style={{fontSize:14,color:'rgba(255,255,255,0.7)',marginBottom:24,lineHeight:1.5}}>{tab==='signup'?'Join the Discover Stage community':'Sign in to your account'}</p>
+      <div style={{display:'flex',background:'rgba(255,255,255,0.08)',borderRadius:11,padding:4,marginBottom:22,flexShrink:0}}>
+        {['signup','signin'].map(t=>(
+          <button key={t} onClick={()=>setTab(t)} style={{flex:1,height:38,border:'none',borderRadius:8,cursor:'pointer',transition:'all 0.2s',fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:14,fontWeight:600,background:tab===t?'#fff':'transparent',color:tab===t?'#6c2bd9':'rgba(255,255,255,0.65)'}}>
+            {t==='signup'?'Sign Up':'Sign In'}
+          </button>
+        ))}
+      </div>
+      {tab==='signup' ? <SignUpForm onDone={()=>go('location')}/> : <SignInForm onDone={()=>go('dashboard')}/>}
+    </Screen>
+  );
+}
+function SignUpForm({onDone}) {
+  const {register} = useAuth();
+  const [f, setF] = useState({name:'',email:'',password:''});
+  const [err, setErr] = useState({});
+  const [apiErr, setApiErr] = useState('');
+  const [loading, setLoading] = useState(false);
+  const set = k => e => setF(p=>({...p,[k]:e.target.value}));
+  const validate = () => {
+    const e={};
+    if (!f.name.trim()) e.name='Name is required';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email='Valid email required';
+    if (f.password.length<8) e.password='Min 8 characters';
+    setErr(e); return Object.keys(e).length===0;
+  };
+  const submit = async () => {
+    if (!validate()) return;
+    sessionStorage.setItem('ds_draft', JSON.stringify(f));
+    onDone();
+  };
+  return (
+    <div style={{display:'flex',flexDirection:'column',flex:1}}>
+      <ErrBanner msg={apiErr}/>
+      <FInput label="Full Name" type="text" placeholder="Your name" value={f.name} onChange={set('name')} error={err.name} autoComplete="name"/>
+      <FInput label="Email" type="email" placeholder="you@example.com" value={f.email} onChange={set('email')} error={err.email} autoComplete="email"/>
+      <FInput label="Password" type="password" placeholder="Min 8 characters" value={f.password} onChange={set('password')} error={err.password} autoComplete="new-password"/>
+      <div style={{marginTop:'auto',paddingTop:10}}>
+        <BtnPrimary onClick={submit} loading={loading}>Create Account <Arrow/></BtnPrimary>
+        <p style={{fontSize:11,color:'rgba(255,255,255,0.38)',textAlign:'center',marginTop:11,lineHeight:1.6}}>By signing up you agree to our Terms &amp; Privacy Policy</p>
+      </div>
+    </div>
+  );
+}
+function SignInForm({onDone}) {
+  const {login} = useAuth();
+  const [f, setF] = useState({email:'',password:''});
+  const [err, setErr] = useState({});
+  const [apiErr, setApiErr] = useState('');
+  const [loading, setLoading] = useState(false);
+  const set = k => e => setF(p=>({...p,[k]:e.target.value}));
+  const validate = () => {
+    const e={};
+    if (!f.email) e.email='Email required';
+    if (!f.password) e.password='Password required';
+    setErr(e); return Object.keys(e).length===0;
+  };
+  const submit = async () => {
+    if (!validate()) return;
+    setLoading(true); setApiErr('');
+    try { await login(f); onDone(); }
+    catch(e) { setApiErr(e.message); }
+    finally { setLoading(false); }
+  };
+  return (
+    <div style={{display:'flex',flexDirection:'column',flex:1}}>
+      <ErrBanner msg={apiErr}/>
+      <FInput label="Email" type="email" placeholder="you@example.com" value={f.email} onChange={set('email')} error={err.email} autoComplete="email"/>
+      <FInput label="Password" type="password" placeholder="Your password" value={f.password} onChange={set('password')} error={err.password} autoComplete="current-password"/>
+      <div style={{marginTop:'auto',paddingTop:10}}>
+        <BtnPrimary onClick={submit} loading={loading}>Sign In <Arrow/></BtnPrimary>
+      </div>
+    </div>
+  );
+}
+
+/* LOCATION */
+const TOWNS = [
+  {name:'Boulder',state:'CO'},{name:'Austin',state:'TX'},{name:'Madison',state:'WI'},{name:'Ann Arbor',state:'MI'},
+  {name:'Eugene',state:'OR'},{name:'Chapel Hill',state:'NC'},{name:'Berkeley',state:'CA'},{name:'Charlottesville',state:'VA'},
+  {name:'Nashville',state:'TN'},{name:'Tempe',state:'AZ'},{name:'Athens',state:'GA'},{name:'Gainesville',state:'FL'},
+];
+function Location() {
+  const {go} = useRouter();
+  const {user, onboard} = useAuth();
+  const [query, setQuery] = useState('');
+  const [sel, setSel] = useState(user&&user.town?{name:user.town,state:user.state}:null);
+  const [loading, setLoading] = useState(false);
+  const filtered = query ? TOWNS.filter(t=>t.name.toLowerCase().includes(query.toLowerCase())||t.state.toLowerCase().includes(query.toLowerCase())) : TOWNS.slice(0,8);
+  const submit = () => {
+    if (!sel) return;
+    const draft = JSON.parse(sessionStorage.getItem('ds_draft')||'{}');
+    sessionStorage.setItem('ds_draft', JSON.stringify({...draft, town:sel.name, state:sel.state}));
+    go('role');
+  };
+  return (
+    <Screen>
+      <Dots step={1}/>
+      <h2 style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:28,fontWeight:800,marginBottom:8,color:'#fff'}}>Where are you located?</h2>
+      <p style={{fontSize:14,color:'rgba(255,255,255,0.7)',marginBottom:20,lineHeight:1.5}}>Select your college town</p>
+      <div style={{position:'relative',marginBottom:14,flexShrink:0}}>
+        <span style={{position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',color:'#9370ab',pointerEvents:'none'}}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </span>
+        <input type="text" placeholder="Search college towns..." value={query} onChange={e=>setQuery(e.target.value)}
+          style={{width:'100%',height:50,background:'rgba(255,255,255,0.95)',border:'none',borderRadius:13,color:'#1a0533',fontSize:15,padding:'0 14px 0 42px',outline:'none'}}/>
+      </div>
+      {sel && (
+        <div style={{display:'flex',alignItems:'center',gap:11,background:'rgba(139,60,247,0.22)',border:'1px solid rgba(168,85,247,0.4)',borderRadius:13,padding:'13px 15px',marginBottom:14,flexShrink:0}}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(168,85,247,0.9)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div style={{flex:1}}>
+            <p style={{fontSize:11,color:'rgba(255,255,255,0.65)',textTransform:'uppercase',letterSpacing:'0.5px'}}>Selected</p>
+            <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:15,fontWeight:700}}>{sel.name}, {sel.state}</p>
+          </div>
+          <button onClick={()=>setSel(null)} style={{background:'none',border:'none',color:'rgba(255,255,255,0.4)',cursor:'pointer',fontSize:20,lineHeight:1}}>x</button>
+        </div>
+      )}
+      <p style={{fontSize:12,color:'rgba(255,255,255,0.65)',textTransform:'uppercase',letterSpacing:'0.8px',fontWeight:500,marginBottom:11,flexShrink:0}}>Popular college towns</p>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:9,marginBottom:14,flexShrink:0}}>
+        {filtered.map(t=>{
+          const on=sel&&sel.name===t.name;
+          return (
+            <div key={t.name} onClick={()=>setSel(t)} style={{background:on?'rgba(255,255,255,0.95)':'rgba(139,60,247,0.22)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:13,padding:'14px 13px',cursor:'pointer',transition:'all 0.18s'}}>
+              <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:14,fontWeight:700,color:on?'#6c2bd9':'#fff',marginBottom:2}}>{t.name}</p>
+              <p style={{fontSize:12,color:on?'#a855f7':'rgba(255,255,255,0.65)'}}>{t.state}</p>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{marginTop:'auto',paddingTop:10,flexShrink:0}}>
+        <BtnPrimary onClick={submit} disabled={!sel}>Continue <Arrow/></BtnPrimary>
+      </div>
+    </Screen>
+  );
+}
+
+/* ROLE */
+function Role() {
+  const {go} = useRouter();
+  const {register} = useAuth();
+  const [role, setRole] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const submit = async () => {
+    if (!role) return;
+    setLoading(true);
+    try {
+      const draft = JSON.parse(sessionStorage.getItem('ds_draft')||'{}');
+      await register({...draft, role});
+      sessionStorage.removeItem('ds_draft');
+      go('dashboard');
+    }
+    catch(e){console.error(e); setLoading(false);}
+    finally{setLoading(false);}
+  };
+  const ROLES = [
+    {id:'FAN',title:'Music Fan',desc:'Discover artists and attend local events in your college town',
+      icon:<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>},
+    {id:'ARTIST',title:'Artist',desc:'Promote your music and connect with fans at local venues',
+      icon:<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>},
+  ];
+  return (
+    <Screen>
+      <Dots step={2}/>
+      <h2 style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:28,fontWeight:800,marginBottom:8,color:'#fff'}}>Join as...</h2>
+      <p style={{fontSize:14,color:'rgba(255,255,255,0.7)',marginBottom:24,lineHeight:1.5}}>Choose how you want to use the app</p>
+      {ROLES.map(r=>{
+        const on=role===r.id;
+        return (
+          <div key={r.id} onClick={()=>setRole(r.id)} style={{background:on?'rgba(255,255,255,0.96)':'rgba(139,60,247,0.22)',borderRadius:17,padding:'22px 18px',cursor:'pointer',transition:'all 0.18s',marginBottom:13,flexShrink:0,outline:on?'2px solid rgba(168,85,247,0.5)':'none'}}>
+            <div style={{width:46,height:46,borderRadius:13,background:on?'rgba(108,43,217,0.12)':'rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:12,color:on?'#6c2bd9':'#fff'}}>{r.icon}</div>
+            <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:18,fontWeight:800,marginBottom:5,color:on?'#1a0533':'#fff'}}>{r.title}</p>
+            <p style={{fontSize:13,color:on?'#6c2bd9':'rgba(255,255,255,0.65)',lineHeight:1.5}}>{r.desc}</p>
+          </div>
+        );
+      })}
+      <div style={{marginTop:'auto',paddingTop:10,flexShrink:0}}>
+        <BtnPrimary onClick={submit} disabled={!role} loading={loading}>Complete Setup <Arrow/></BtnPrimary>
+      </div>
+    </Screen>
+  );
+}
+
+/* DASHBOARD */
+function Dashboard() {
+  const {go} = useRouter();
+  const {user, logout, update, del} = useAuth();
+  const [view, setView] = useState('home');
+  const [edit, setEdit] = useState({name:'',town:'',state:''});
+  const [saving, setSaving] = useState(false);
+  const [delConfirm, setDelConfirm] = useState(false);
+  const initials = (user&&user.name?user.name:'').split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)||'??';
+  const doLogout = async () => { await logout(); go('welcome'); };
+  const doSave   = async () => { setSaving(true); try { await update(edit); setView('profile'); } catch(e){ console.error(e); } finally{ setSaving(false); } };
+  const doDelete = async () => { try { await del(); go('welcome'); } catch(e){} };
+  return (
+    <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      <div style={{padding:'50px 22px 16px',background:'linear-gradient(180deg,rgba(45,10,82,0.96) 0%,transparent 100%)',flexShrink:0}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:34,height:34,borderRadius:9,background:'#0d0220',border:'1px solid rgba(168,85,247,0.35)',overflow:'hidden',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
+              <img src={LOGO} alt="DS" style={{width:30,height:30,objectFit:'contain'}}/>
+            </div>
+            <div>
+              <p style={{fontSize:11,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'0.8px',lineHeight:1}}>
+                {user&&user.role==='ARTIST'?'Artist':'Fan'} {user&&user.town?'· '+user.town+', '+user.state:''}
+              </p>
+              <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:16,fontWeight:800,color:'#fff',lineHeight:1.25,marginTop:2}}>
+                Hey, {user&&user.name?(user.name.split(' ')[0]):'there'} 👋
+              </p>
+            </div>
+          </div>
+          <button onClick={()=>setView(v=>v==='profile'?'home':'profile')} style={{width:40,height:40,borderRadius:'50%',background:'linear-gradient(135deg,#8b3cf7,#6c2bd9)',border:`2px solid ${view==='profile'?'#c084fc':'rgba(168,85,247,0.4)'}`,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',color:'#fff',fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,fontSize:13}}>
+            {initials}
+          </button>
+        </div>
+      </div>
+      <div style={{flex:1,overflowY:'auto',padding:'6px 22px 32px'}}>
+        {view==='home' && (
+          <div>
+            <div style={{background:'linear-gradient(135deg,rgba(139,60,247,0.32) 0%,rgba(108,43,217,0.17) 100%)',border:'1px solid rgba(168,85,247,0.28)',borderRadius:18,padding:'18px',marginBottom:18}}>
+              <p style={{fontSize:11,color:'rgba(255,255,255,0.55)',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.8px'}}>{user&&user.role==='ARTIST'?'Your artist profile is live':'Your local scene'}</p>
+              <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:19,fontWeight:700,color:'#fff',lineHeight:1.3}}>
+                {user&&user.role==='ARTIST'?`Start promoting in ${user.town}`:`Discover what's happening in ${user&&user.town?user.town:'your town'}`}
+              </p>
+            </div>
+            <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:12,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'1px',marginBottom:11}}>Coming Soon</p>
+            {[
+              {icon:'🎤',title:user&&user.role==='ARTIST'?'Create Events':'Browse Events',desc:'Find local shows near you'},
+              {icon:'🎸',title:'Discover Artists',desc:`Explore talent in ${user&&user.town?user.town:'your town'}`},
+              {icon:'📍',title:`${user&&user.town?user.town:'Local'} Scene`,desc:"What's hot in your town"},
+            ].map(item=>(
+              <div key={item.title} style={{display:'flex',alignItems:'center',gap:13,background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.07)',borderRadius:13,padding:'13px 15px',marginBottom:9}}>
+                <div style={{fontSize:20,width:38,height:38,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(168,85,247,0.14)',borderRadius:9,flexShrink:0}}>{item.icon}</div>
+                <div>
+                  <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:600,fontSize:14,color:'#fff'}}>{item.title}</p>
+                  <p style={{fontSize:12,color:'rgba(255,255,255,0.48)',marginTop:2}}>{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {view==='profile' && (
+          <div>
+            <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:12,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'1px',marginBottom:11}}>Your Account</p>
+            <div style={{background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.09)',borderRadius:15,overflow:'hidden',marginBottom:14}}>
+              {[['Name',user&&user.name],['Email',user&&user.email],['Location',user&&user.town?user.town+', '+user.state:'—'],['Role',user&&user.role==='ARTIST'?'Artist':'Music Fan']].map(([l,v],i,a)=>(
+                <div key={l} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 15px',borderBottom:i<a.length-1?'1px solid rgba(255,255,255,0.06)':'none'}}>
+                  <span style={{fontSize:13,color:'rgba(255,255,255,0.48)'}}>{l}</span>
+                  <span style={{fontSize:13,color:'#fff',fontWeight:500,maxWidth:'58%',textAlign:'right'}}>{v}</span>
+                </div>
+              ))}
+            </div>
+            <button onClick={()=>{setEdit({name:user.name,town:user.town||'',state:user.state||''});setView('edit');}} style={{width:'100%',height:46,marginBottom:9,background:'rgba(255,255,255,0.08)',border:'1px solid rgba(255,255,255,0.15)',borderRadius:13,color:'#fff',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:600,fontSize:14}}>Edit Profile</button>
+            <button onClick={doLogout} style={{width:'100%',height:46,marginBottom:9,background:'rgba(255,255,255,0.05)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:13,color:'rgba(255,255,255,0.55)',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:600,fontSize:14}}>Sign Out</button>
+            {!delConfirm
+              ? <button onClick={()=>setDelConfirm(true)} style={{width:'100%',height:46,background:'none',border:'1px solid rgba(248,113,113,0.28)',borderRadius:13,color:'#f87171',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:600,fontSize:14}}>Delete Account</button>
+              : <div style={{background:'rgba(248,113,113,0.1)',border:'1px solid rgba(248,113,113,0.3)',borderRadius:13,padding:14}}>
+                  <p style={{fontSize:13,color:'#fca5a5',marginBottom:11}}>Are you sure? This cannot be undone.</p>
+                  <div style={{display:'flex',gap:8}}>
+                    <button onClick={()=>setDelConfirm(false)} style={{flex:1,height:38,background:'rgba(255,255,255,0.08)',border:'1px solid rgba(255,255,255,0.15)',borderRadius:9,color:'#fff',cursor:'pointer',fontSize:13}}>Cancel</button>
+                    <button onClick={doDelete} style={{flex:1,height:38,background:'rgba(248,113,113,0.2)',border:'1px solid rgba(248,113,113,0.4)',borderRadius:9,color:'#f87171',cursor:'pointer',fontSize:13}}>Delete</button>
+                  </div>
+                </div>
+            }
+          </div>
+        )}
+        {view==='edit' && (
+          <div>
+            <p style={{fontFamily:"'Plus Jakarta Sans',sans-serif",fontSize:12,fontWeight:700,color:'rgba(255,255,255,0.45)',textTransform:'uppercase',letterSpacing:'1px',marginBottom:14}}>Edit Profile</p>
+            {['name','town','state'].map(k=>(
+              <FInput key={k} label={k.charAt(0).toUpperCase()+k.slice(1)} value={edit[k]} onChange={e=>setEdit(p=>({...p,[k]:e.target.value}))}/>
+            ))}
+            <div style={{display:'flex',gap:9,marginTop:6}}>
+              <button onClick={()=>setView('profile')} style={{flex:1,height:46,background:'rgba(255,255,255,0.08)',border:'1px solid rgba(255,255,255,0.15)',borderRadius:13,color:'#fff',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:600,fontSize:13}}>Cancel</button>
+              <button onClick={doSave} disabled={saving} style={{flex:2,height:46,background:'#fff',border:'none',borderRadius:13,color:'#6c2bd9',cursor:'pointer',fontFamily:"'Plus Jakarta Sans',sans-serif",fontWeight:700,fontSize:14}}>{saving?'Saving...':'Save Changes'}</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* APP */
+function AppShell({children}) {
+  return (
+    <div style={{height:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'radial-gradient(ellipse at 30% 20%,#4a1580 0%,#1a0533 50%,#0d0220 100%)',position:'relative',overflow:'hidden'}}>
+      <Particles/>
+      <div style={{width:390,height:844,background:'linear-gradient(160deg,#2d0a52 0%,#1a0533 60%,#0d0220 100%)',borderRadius:44,border:'1.5px solid rgba(168,85,247,0.28)',overflow:'hidden',position:'relative',boxShadow:'0 40px 100px rgba(0,0,0,0.6)',zIndex:1}}>
+        {children}
+      </div>
+    </div>
+  );
+}
+function PageRouter() {
+  const {page} = useRouter();
+  const {loading} = useAuth();
+  if (loading) return (
+    <div style={{height:'100%',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div style={{width:32,height:32,border:'3px solid rgba(168,85,247,0.2)',borderTopColor:'#a855f7',borderRadius:'50%',animation:'spin 0.7s linear infinite'}}/>
+    </div>
+  );
+  return (
+    <>
+      {page==='welcome'   && <Welcome/>}
+      {page==='auth'      && <Auth/>}
+      {page==='location'  && <Location/>}
+      {page==='role'      && <Role/>}
+      {page==='dashboard' && <Dashboard/>}
+    </>
+  );
+}
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <AppShell><PageRouter/></AppShell>
+      </Router>
+    </AuthProvider>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
